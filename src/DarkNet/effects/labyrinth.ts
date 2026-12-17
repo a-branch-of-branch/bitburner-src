@@ -254,12 +254,6 @@ export const handleLabyrinthPassword = (
     };
   }
 
-  const maze = getLabMaze();
-  const [initialX, initialY] = getPositionInLab(pid);
-  const end = DarknetState.labEndpoint ?? [maze[0].length - 2, maze.length - 2];
-  const [dx, dy] = getDirectionFromInput(attemptedPassword);
-  const newLocation: [number, number] = [initialX + dx * 2, initialY + dy * 2];
-
   const labServer = labDetails.lab;
   if (!labServer) {
     throw new Error("Labyrinth server is missing!");
@@ -274,6 +268,12 @@ export const handleLabyrinthPassword = (
       data: labServer.password,
     };
   }
+
+  const maze = getLabMaze();
+  const [initialX, initialY] = getPositionInLab(pid);
+  const end = DarknetState.labEndpoint ?? [maze[0].length - 2, maze.length - 2];
+  const [dx, dy] = getDirectionFromInput(attemptedPassword);
+  const newLocation: [number, number] = [initialX + dx * 2, initialY + dy * 2];
 
   if (!labServer.hasAdminRights && attemptedPassword === labServer.password) {
     return {
