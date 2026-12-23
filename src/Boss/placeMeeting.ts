@@ -1,6 +1,6 @@
 import { Meeting, MeetingTitle, MeetingFixedBreaks } from "@nsdefs";
 import { MAX_SIMULTANEOUS_MEETINGS, RoundState } from "./meetingRound";
-import { generateMeetingID, generateRandomTitle } from "./createNewMeeting";
+import { generateRandomTitle } from "./createNewMeeting";
 import { addBonuses, createBonusDrawer, newBonuses } from "./bonuses";
 
 type IStartEndTimes = Pick<Meeting, "startTime" | "finishTime">;
@@ -76,12 +76,12 @@ export function drawDuration(range: { min: number; max: number }): number {
 /**
  * Draws a random start time, on a quarter
  *
- * @param rangeStart - the time when the range starts
- * @param rangeEnd - the time when the range ends
+ * @param rangeStart - the earliest start time
+ * @param rangeEnd - the latest start time
  * @returns the random start time
  */
 export function drawStartTime(rangeStart: number, rangeEnd: number): number {
-  const availableBlocks = BLOCKS_PER_HOUR * (rangeEnd - rangeStart);
+  const availableBlocks = BLOCKS_PER_HOUR * (rangeEnd - rangeStart) + 1; // the range includes rangeEnd itself
   const randomBlock = Math.floor(Math.random() * availableBlocks);
   return rangeStart + randomBlock / BLOCKS_PER_HOUR;
 }
@@ -117,8 +117,8 @@ export function getMaxOverlapInSpan(meetings: IStartEndTimes[]): number {
  *
  * @param meetings - the meetings to check for overlap
  * @param duration - duration of the meeting
- * @param rangeStart - the workday start
- * @param rangeEnd - the workday end
+ * @param rangeStart - the earliest start time
+ * @param rangeEnd - the latest start time
  * @returns all the avaliable candidates given the meeting's duration
  */
 export function findRerollCandidates(
@@ -127,15 +127,18 @@ export function findRerollCandidates(
   rangeStart: number,
   rangeEnd: number,
 ): Candidates[] {
-  const availableBlocks = BLOCKS_PER_HOUR * (rangeEnd - rangeStart);
+  const availableBlocks = BLOCKS_PER_HOUR * (rangeEnd - rangeStart) + 1; // the range includes rangeEnd itself
   const candidates: Candidates[] = [];
   for (let block = 0; block < availableBlocks; block++) {
     const candidateStart = rangeStart + block / BLOCKS_PER_HOUR;
     const candidateFinish = candidateStart + duration;
     const hypothetical: IStartEndTimes = { startTime: candidateStart, finishTime: candidateFinish };
-    const overlap = getMaxOverlapInSpan([...meetings, hypothetical]);
+    // Only the meetings it overlaps can be on at the same time as it
+    const overlappingMeetings = meetings.filter((meeting) => doMeetingsOverlap(meeting, hypothetical));
+    const overlap = getMaxOverlapInSpan([...overlappingMeetings, hypothetical]);
     const freeSpots = MAX_SIMULTANEOUS_MEETINGS - overlap;
-    if (freeSpots >= 1) candidates.push({ start: candidateStart, freeSpots });
+    // The overlap already counts this meeting, so it still fits when there are no free spots left after it
+    if (freeSpots >= 0) candidates.push({ start: candidateStart, freeSpots });
   }
   return candidates;
 }
@@ -183,7 +186,7 @@ export function computeMultiplierScale(dayStart: number, dayEnd: number): number
  * Creates a Meeting with the provided props
  *
  * @param options - Basic meeting options.
- * @param options.id - Optional meeting ID. Defaults to a random-generated ID.
+ * @param options.id - Meeting ID.
  * @param options.title - Optional meeting title. Defaults to a random-generated title.
  *
  * @param times - Meeting time range.
@@ -197,7 +200,7 @@ export function computeMultiplierScale(dayStart: number, dayEnd: number): number
  */
 
 export function createMeeting(
-  { id = generateMeetingID(), title = generateRandomTitle() }: { id?: number; title?: MeetingTitle },
+  { id, title = generateRandomTitle() }: { id: number; title?: MeetingTitle },
   { startTime, finishTime }: IStartEndTimes,
   k: number,
   drawBonuses = createBonusDrawer(),
@@ -222,7 +225,7 @@ export function createMeeting(
  * @param b - second meeting
  * @returns true if any instant of a's span coincides with b's span
  */
-function doMeetingsOverlap(a: Meeting, b: Meeting): boolean {
+function doMeetingsOverlap(a: IStartEndTimes, b: IStartEndTimes): boolean {
   return a.finishTime > b.startTime && a.startTime < b.finishTime;
 }
 

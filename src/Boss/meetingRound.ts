@@ -47,7 +47,7 @@ export function generateMeetingsDay(dayStart: number, dayEnd: number, meetingCou
   const drawBonuses = createBonusDrawer();
 
   for (let i = 0; i < meetingCount; i++) {
-    const { id: meetingID, title: meetingTitle } = { id: generateMeetingID(), title: generateRandomTitle() };
+    const { id: meetingID, title: meetingTitle } = { id: generateMeetingID(meetings), title: generateRandomTitle() };
 
     const duration = isFixedBreak(meetingTitle)
       ? FIXED_BREAK_DURATIONS[meetingTitle]
