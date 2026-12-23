@@ -5,7 +5,8 @@ import { CONSTANTS } from "../Constants";
 import { newBonuses } from "./bonuses";
 import { getStatsEarnedBy } from "./access";
 import { DAY_END, DAY_START, MEETINGS_PER_LEVEL } from "./Constants";
-import { generateMeetingsDay, type RoundState } from "./meetingRound";
+import { generateMeetingsDay, redrawBonuses, type RoundState } from "./meetingRound";
+import { compareArrays } from "../utils/helpers/compareArrays";
 import type { PromisePair } from "../Types/Promises";
 
 /** How long a calendar stays up before its rewards lock in and a fresh one replaces it. */
@@ -63,12 +64,20 @@ class BossState {
    * Advances timer and starts a new round if the current one is done
    *
    * @param numCycles how many game cycles have passed
-   * @param job the job being worked, if any. The next day's bonuses only go to the stats it earns.
+   * @param job the job being worked, if any. The calendar's bonuses only go to the stats it earns.
    */
   process(numCycles: number, job: JobName | undefined): void {
+    if (job !== undefined) this.suitBonusesToJob(job);
     this.roundElapsedMs += numCycles * CONSTANTS.MilliPerCycle;
     if (this.roundElapsedMs < ROUND_LENGTH_MS) return;
     this.rollover(job);
+  }
+
+  /** Redraws today's bonuses if they were drawn for a job that earns different stats from this one. */
+  suitBonusesToJob(job: JobName): void {
+    const statsEarned = getStatsEarnedBy(job);
+    if (compareArrays(this.round.bonusStats, statsEarned)) return;
+    this.round = redrawBonuses(this.round, statsEarned);
   }
 
   /**
