@@ -20,6 +20,8 @@ import { Terminal } from "./Terminal";
 import { dialogBoxCreate } from "./ui/React/DialogBox";
 
 import { staneksGift } from "./CotMG/Helper";
+import { Boss } from "./Boss/Boss";
+import { getCurrentCompanyJob } from "./Work/CompanyWork";
 import { ProgramsSeen } from "./Programs/ui/ProgramsRoot";
 import { InvitationsSeen } from "./Faction/ui/FactionsRoot";
 import { CONSTANTS } from "./Constants";
@@ -123,6 +125,8 @@ export function prestigeAugmentation(): void {
   Player.reapplyAllSourceFiles();
 
   staneksGift.prestigeAugmentation();
+
+  Boss.reset(getCurrentCompanyJob());
 
   // Apply entropy from grafting
   Player.applyEntropy(Player.entropy);
@@ -342,6 +346,8 @@ export function prestigeSourceFile(isFlume: boolean): void {
     Player.money = CONSTANTS.TravelCost;
   }
   staneksGift.prestigeSourceFile();
+
+  Boss.reset(getCurrentCompanyJob());
 
   if (Player.bitNodeN === 15 && !homeComp.messages.includes(LiteratureName.DarknetHandbook)) {
     homeComp.messages.push(LiteratureName.DarknetHandbook);

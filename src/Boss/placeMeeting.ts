@@ -1,7 +1,7 @@
-import { Meeting, MeetingTitle, MeetingFixedBreaks } from "@nsdefs";
+import { Meeting, MeetingBonuses, MeetingTitle, MeetingFixedBreaks } from "@nsdefs";
 import { MAX_SIMULTANEOUS_MEETINGS, RoundState } from "./meetingRound";
 import { generateRandomTitle } from "./createNewMeeting";
-import { addBonuses, createBonusDrawer, newBonuses } from "./bonuses";
+import { addBonuses, newBonuses } from "./bonuses";
 
 type IStartEndTimes = Pick<Meeting, "startTime" | "finishTime">;
 type Candidates = { start: number; freeSpots: number };
@@ -194,7 +194,7 @@ export function computeMultiplierScale(dayStart: number, dayEnd: number): number
  * @param times.finishTime - End time of the meeting.
  *
  * @param k - Multiplier scale for the day. See {@link computeMultiplierScale}.
- * @param drawBonuses - This calendar's bonus drawer. See {@link createBonusDrawer}.
+ * @param drawBonuses - This calendar's bonus drawer. See createBonusDrawer in ./bonuses.
  *
  * @returns The constructed Meeting
  */
@@ -203,7 +203,7 @@ export function createMeeting(
   { id, title = generateRandomTitle() }: { id: number; title?: MeetingTitle },
   { startTime, finishTime }: IStartEndTimes,
   k: number,
-  drawBonuses = createBonusDrawer(),
+  drawBonuses: (budget: number) => MeetingBonuses,
 ): Meeting {
   const duration = finishTime - startTime;
   return {

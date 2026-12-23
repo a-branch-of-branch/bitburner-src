@@ -7,6 +7,7 @@ import { CONSTANTS } from "./Constants";
 import { Factions } from "./Faction/Factions";
 import { staneksGift } from "./CotMG/Helper";
 import { Boss } from "./Boss/Boss";
+import { getCurrentCompanyJob } from "./Work/CompanyWork";
 import { processPassiveFactionRepGain, inviteToFaction } from "./Faction/FactionHelpers";
 import { Router } from "./ui/GameRoot";
 import "./PersonObjects/Player/PlayerObject"; // For side-effect of creating Player
@@ -109,7 +110,7 @@ const Engine = {
     staneksGift.process(numCycles);
 
     // Calendar puzzle
-    Boss.process(numCycles);
+    Boss.process(numCycles, getCurrentCompanyJob());
 
     // Corporation
     if (Player.corporation) {
@@ -341,6 +342,9 @@ const Engine = {
       storeDarknetCycles(numCyclesOffline);
 
       staneksGift.process(numCyclesOffline);
+
+      // The calendar isn't saved, so start a fresh day for the job being worked.
+      Boss.reset(getCurrentCompanyJob());
 
       // Sleeves offline progress
       Player.sleeves.forEach((sleeve) => sleeve.process(numCyclesOffline));

@@ -76,14 +76,15 @@ export function addBonuses(target: MeetingBonuses, source: MeetingBonuses): void
  *
  * Uses Polya urn (draw-and-replace-with-extra-copies) to make each day favor different bonuses.
  *
+ * @param statsToDrawFrom the only stats the bonuses may go to, such as the ones the player's job earns
  * @returns a function taking a meeting's total budget and returning its additive bonus record
  */
-export function createBonusDrawer(): (budget: number) => MeetingBonuses {
+export function createBonusDrawer(statsToDrawFrom: readonly BonusStat[]): (budget: number) => MeetingBonuses {
   const affinity = newBonuses(AFFINITY_SEED);
 
   return function drawBonuses(budget: number): MeetingBonuses {
     const bonuses = newBonuses(0);
-    const remaining: BonusStat[] = [...BONUS_STATS];
+    const remaining: BonusStat[] = [...statsToDrawFrom];
     const count = MIN_BONUS_STATS + Math.floor(Math.random() * (MAX_BONUS_STATS - MIN_BONUS_STATS + 1));
 
     const picked: BonusStat[] = [];

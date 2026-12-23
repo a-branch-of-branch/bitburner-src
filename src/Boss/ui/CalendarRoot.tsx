@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, Button, Typography } from "@mui/material";
+import type { JobName } from "@enums";
 
 import { Settings } from "../../Settings/Settings";
 import { useCycleRerender } from "../../ui/React/hooks";
@@ -12,7 +13,12 @@ import { splitIntoLanes } from "./lanes";
 
 const CALENDAR_HEIGHT = "26em";
 
-export function CalendarRoot(): React.ReactElement {
+interface CalendarRootProps {
+  /** The job being worked. Meeting bonuses only go to the stats it earns. */
+  job: JobName;
+}
+
+export function CalendarRoot({ job }: CalendarRootProps): React.ReactElement {
   useCycleRerender();
 
   const { round } = Boss;
@@ -53,10 +59,10 @@ export function CalendarRoot(): React.ReactElement {
         <Typography sx={{ color: Settings.theme.disabled }}>
           Level {Boss.level} &middot; {meetings.length} meetings
         </Typography>
-        <Button size="small" disabled={Boss.level <= 1} onClick={() => Boss.setLevel(Boss.level - 1)}>
+        <Button size="small" disabled={Boss.level <= 1} onClick={() => Boss.setLevel(Boss.level - 1, job)}>
           Demote
         </Button>
-        <Button size="small" disabled={Boss.level >= 5} onClick={() => Boss.setLevel(Boss.level + 1)}>
+        <Button size="small" disabled={Boss.level >= 5} onClick={() => Boss.setLevel(Boss.level + 1, job)}>
           Promote
         </Button>
       </Box>

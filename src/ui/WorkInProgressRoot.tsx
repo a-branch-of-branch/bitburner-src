@@ -464,7 +464,7 @@ export function WorkInProgressRoot(): React.ReactElement {
         </StatsRow>,
         ...ExpRows(gains),
       ],
-      content: hasCalendarAccess() ? <CalendarRoot /> : undefined,
+      content: hasCalendarAccess() ? <CalendarRoot job={position} /> : undefined,
       progress: {
         elapsed: Player.currentWork.cyclesWorked * CONSTANTS.MilliPerCycle,
       },

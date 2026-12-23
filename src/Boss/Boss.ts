@@ -1,7 +1,9 @@
 import type { MeetingBonuses } from "@nsdefs";
+import type { JobName } from "@enums";
 
 import { CONSTANTS } from "../Constants";
 import { newBonuses } from "./bonuses";
+import { getStatsEarnedBy } from "./access";
 import { DAY_END, DAY_START, MEETINGS_PER_LEVEL } from "./Constants";
 import { generateMeetingsDay, type RoundState } from "./meetingRound";
 import type { PromisePair } from "../Types/Promises";
@@ -29,11 +31,17 @@ class BossState {
   level = 1;
 
   constructor() {
-    this.round = this.generateRound();
+    // The player's job isn't known until the save has loaded. Engine.load then starts a new day for it.
+    this.round = this.generateRound(undefined);
   }
 
-  generateRound(): RoundState {
-    return generateMeetingsDay(DAY_START, DAY_END, MEETINGS_PER_LEVEL * this.level);
+  /**
+   * Generates a new day of meetings, whose bonuses only go to the stats this job earns.
+   *
+   * @param job the job being worked, if any
+   */
+  generateRound(job: JobName | undefined): RoundState {
+    return generateMeetingsDay(DAY_START, DAY_END, MEETINGS_PER_LEVEL * this.level, getStatsEarnedBy(job));
   }
 
   /** Rewards the current RSVPs would lock in at the next rollover. */
@@ -51,20 +59,27 @@ class BossState {
     return Math.max(0, ROUND_LENGTH_MS - this.roundElapsedMs);
   }
 
-  /** Advances timer and starts a new round if the current one is done */
-  process(numCycles: number): void {
+  /**
+   * Advances timer and starts a new round if the current one is done
+   *
+   * @param numCycles how many game cycles have passed
+   * @param job the job being worked, if any. The next day's bonuses only go to the stats it earns.
+   */
+  process(numCycles: number, job: JobName | undefined): void {
     this.roundElapsedMs += numCycles * CONSTANTS.MilliPerCycle;
     if (this.roundElapsedMs < ROUND_LENGTH_MS) return;
-    this.rollover();
+    this.rollover(job);
   }
 
   /**
    * Ends the round, applying the current calendar's bonus for the next round
    * and creating a new calendar that takes its place.
+   *
+   * @param job the job being worked, if any. The new day's bonuses only go to the stats it earns.
    */
-  rollover(): void {
+  rollover(job: JobName | undefined): void {
     this.appliedBonuses = this.round.mults;
-    this.round = this.generateRound();
+    this.round = this.generateRound(job);
     this.roundElapsedMs = 0;
 
     if (BossPromise.resolve) {
@@ -74,16 +89,26 @@ class BossState {
     }
   }
 
-  /** Sets difficultly level of puzzle and resets the calendar */
-  setLevel(level: number): void {
-    this.level = Math.max(1, Math.floor(level));
-    this.reset();
+  /**
+   * Sets difficultly level of puzzle and resets the calendar
+   *
+   * @param level the level to set, at least 1
+   * @param job the job being worked, if any
+   */
+  setLevel(level: number, job: JobName | undefined): void {
+    this.reset(job, Math.max(1, Math.floor(level)));
   }
 
-  /** Starts over from scratch, discarding both pending and applied rewards. */
-  reset(): void {
+  /**
+   * Starts over from scratch, discarding both pending and applied rewards.
+   *
+   * @param job the job being worked, if any. The new day's bonuses only go to the stats it earns.
+   * @param level the difficulty level to start over at
+   */
+  reset(job: JobName | undefined, level = 1): void {
+    this.level = level;
     this.appliedBonuses = newBonuses(1);
-    this.round = this.generateRound();
+    this.round = this.generateRound(job);
     this.roundElapsedMs = 0;
   }
 }

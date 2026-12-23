@@ -24,6 +24,12 @@ interface CompanyWorkParams {
 
 export const isCompanyWork = (w: PlayerBaseWork | null): w is CompanyWork => w !== null && w.type === WorkType.COMPANY;
 
+/** The job the player is working right now, if they're working for a company. */
+export function getCurrentCompanyJob(): JobName | undefined {
+  if (!isCompanyWork(Player.currentWork)) return undefined;
+  return Player.jobs[Player.currentWork.companyName];
+}
+
 export class CompanyWork extends PlayerBaseWork {
   companyName: CompanyName;
   constructor(params?: CompanyWorkParams) {

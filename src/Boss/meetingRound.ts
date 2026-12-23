@@ -1,5 +1,5 @@
 import { Meeting, MeetingBonuses } from "@nsdefs";
-import { createBonusDrawer, newBonuses } from "./bonuses";
+import { type BonusStat, createBonusDrawer, newBonuses } from "./bonuses";
 import {
   createMeeting,
   drawDuration,
@@ -39,12 +39,18 @@ export const MAX_SIMULTANEOUS_MEETINGS = 6;
  * @param dayStart start of the day
  * @param dayEnd end of the day
  * @param meetingCount how many meetings to attempt to place this round
+ * @param statsToDrawFrom the only stats the meetings' bonuses may go to
  * @returns a new RoundState with empty attendance
  */
-export function generateMeetingsDay(dayStart: number, dayEnd: number, meetingCount: number): RoundState {
+export function generateMeetingsDay(
+  dayStart: number,
+  dayEnd: number,
+  meetingCount: number,
+  statsToDrawFrom: readonly BonusStat[],
+): RoundState {
   const meetings: Meeting[] = [];
   const k = computeMultiplierScale(dayStart, dayEnd);
-  const drawBonuses = createBonusDrawer();
+  const drawBonuses = createBonusDrawer(statsToDrawFrom);
 
   for (let i = 0; i < meetingCount; i++) {
     const { id: meetingID, title: meetingTitle } = { id: generateMeetingID(meetings), title: generateRandomTitle() };
