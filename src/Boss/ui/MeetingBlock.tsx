@@ -12,9 +12,6 @@ export function formatMeetingTime(time: number): string {
   return `${hour}:${minute}`;
 }
 
-/** Meetings this short (in hours) are only tall enough to show their title */
-const TITLE_ONLY_MAX_DURATION = 0.25;
-
 interface MeetingBlockProps {
   meeting: Meeting;
   dayStart: number;
@@ -27,7 +24,6 @@ export function MeetingBlock({ meeting, dayStart, dayEnd, attended, onClick }: M
   const dayDuration = dayEnd - dayStart;
   const top = (100 * (meeting.startTime - dayStart)) / dayDuration;
   const bottom = 100 - (100 * (meeting.finishTime - dayStart)) / dayDuration;
-  const showTitleOnly = meeting.finishTime - meeting.startTime <= TITLE_ONLY_MAX_DURATION;
 
   return (
     <ButtonBase
@@ -43,13 +39,12 @@ export function MeetingBlock({ meeting, dayStart, dayEnd, attended, onClick }: M
         width: "calc(100% - 2px)",
         top: `${top}%`,
         bottom: `calc(${bottom}% - 1px)`,
-        // A title-only meeting has no spare height, so it gets no top or bottom padding and centres its title
-        padding: showTitleOnly ? "0 0.25em" : "0.25em",
+        padding: "0.25em",
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
         alignItems: "flex-start",
-        justifyContent: showTitleOnly ? "center" : "flex-start",
+        justifyContent: "flex-start",
         overflow: "hidden",
         borderRadius: "3px",
         border: `1px solid ${Settings.theme.primary}`,
@@ -58,10 +53,8 @@ export function MeetingBlock({ meeting, dayStart, dayEnd, attended, onClick }: M
         textAlign: "left",
       }}
     >
-      {/* The lines never shrink, so a short meeting clips them from the bottom up and the title stays visible longest */}
       <Typography
         sx={{
-          flexShrink: 0,
           color: "inherit",
           fontSize: "0.85em",
           lineHeight: 1.2,
@@ -73,17 +66,11 @@ export function MeetingBlock({ meeting, dayStart, dayEnd, attended, onClick }: M
       >
         {meeting.title}
       </Typography>
-      {!showTitleOnly && (
-        <>
-          <Typography sx={{ flexShrink: 0, color: "inherit", fontSize: "0.75em", lineHeight: 1.2 }}>
-            {formatMeetingTime(meeting.startTime)} - {formatMeetingTime(meeting.finishTime)}
-          </Typography>
-          {/* The id is on screen because scripts address meetings by it - see {@link ../../NetscriptFunctions:Boss.calendar.rsvp}. */}
-          <Typography sx={{ flexShrink: 0, color: "inherit", fontSize: "0.7em", lineHeight: 1.2, opacity: 0.7 }}>
-            {meeting.id}
-          </Typography>
-        </>
-      )}
+      <Typography sx={{ color: "inherit", fontSize: "0.75em", lineHeight: 1.2 }}>
+        {formatMeetingTime(meeting.startTime)} - {formatMeetingTime(meeting.finishTime)}
+      </Typography>
+      {/* The id is on screen because scripts address meetings by it - see {@link ../../NetscriptFunctions:Boss.calendar.rsvp}. */}
+      <Typography sx={{ color: "inherit", fontSize: "0.7em", lineHeight: 1.2, opacity: 0.7 }}>{meeting.id}</Typography>
     </ButtonBase>
   );
 }

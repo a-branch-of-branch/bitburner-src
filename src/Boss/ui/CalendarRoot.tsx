@@ -12,7 +12,7 @@ import { MeetingBlock } from "./MeetingBlock";
 import { RoundRewards } from "./RoundRewards";
 import { splitIntoLanes } from "./lanes";
 
-const CALENDAR_HEIGHT = "39em";
+const CALENDAR_HEIGHT = "26em";
 /** Space kept free of meetings on the left of the calendar, so the hour labels stay visible */
 const HOUR_LABEL_WIDTH = "3em";
 
