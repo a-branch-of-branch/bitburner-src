@@ -492,8 +492,8 @@ export function WorkInProgressRoot(): React.ReactElement {
         flexDirection: "column",
         justifyContent: workInfo.content ? "flex-start" : "center",
         height: "calc(100vh - 16px)",
-        overflowY: "auto",
-        py: 1,
+        overflowY: workInfo.content ? "auto" : undefined,
+        py: workInfo.content ? 1 : undefined,
       }}
     >
       <Paper sx={{ p: 1, mb: 1 }}>
